@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-A GitHub Action for creating markdown embeddable badges, saved to your repository, directly from an 
+A GitHub Action for creating markdown embeddable badges, saved to your repository, directly from an
 LCOV data file.
 
 ## Details
@@ -39,6 +39,7 @@ on:
 > CAUSE A BUILD LOOP.
 
 #### Add a step to read the coverage file
+
 ```yaml
 ...
 steps:
@@ -54,24 +55,60 @@ Add the badge file to a README.md file or AsciiDoc as a link.
 ```markdown
 ![coverage](coverage.svg)
 ```
+
 Example:
 
 ![coverage](coverage.svg)
 
-## Generate a GitHub secret
+## Provide write access to the repository
 
-* Generate a Fine-Grained Token: In your GitHub Developer Settings, create a fine-grained Personal Access Token restricted to your specific repository, granting Read and write permissions under the Contents section.
+The action needs write access to the repository to publish the coverage badge. You can provide it in either of these ways:
 
-* Save as a Repository Secret: Navigate to your repository's Settings > Secrets and variables > Actions, and add the generated token as a new repository secret named exactly COVERAGE_TOKEN.
+- Create a repository secret containing a fine-grained personal access token and pass it to the job.
+- Grant the workflow job `contents: write` permission and pass its `GITHUB_TOKEN` to the action.
+
+### Generate a GitHub secret
+
+- Generate a Fine-Grained Token: In your GitHub Developer Settings, create a fine-grained Personal Access Token restricted to your specific repository, granting Read and write permissions under the Contents section.
+
+- Save as a Repository Secret: Navigate to your repository's Settings > Secrets and variables > Actions, and add the generated token as a new repository secret named exactly COVERAGE_TOKEN.
+
+### Grant write access to the job
+
+Add a `permissions` block to the job and grant write access to repository contents:
+
+```yaml
+<job_name>:
+  permissions:
+    contents: write
+  runs-on: ...
+  steps:
+    - ...
+```
+
+Then pass the job's `GITHUB_TOKEN` to the action using the `access_token` input:
+
+```yaml
+<job_name>:
+  permissions:
+    contents: write
+  steps:
+    - uses: GoogleCloudPlatform/lcov-coverage-badge@v2.1.0
+      with:
+        access_token: ${{ secrets.GITHUB_TOKEN }}
+```
 
 ## Complete Configuration
+
 ```yaml
 ...
+permissions:
+  contents: write
 steps:
   - uses: GoogleCloudPlatform/lcov-coverage-badge@v2.1.0
     with:
       file: ./target/coverage.dat
-      access_token: ${{ secrets.COVERAGE_TOKEN }}
+      access_token: ${{ secrets.GITHUB_TOKEN }}
       style: flat
       icon_name: googlecloud
       icon_color: 'ffffff'
@@ -105,6 +142,3 @@ This project is released under the Apache 2.0 license,
 please read the [License File](./LICENSE) file, or visit
 [Apache 2 License](https://www.apache.org/licenses/LICENSE-2.0)
 for more information.
-
-
-
